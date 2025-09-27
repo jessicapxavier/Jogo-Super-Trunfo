@@ -1,0 +1,207 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+// Estrutura para armazenar os dados de uma carta
+typedef struct {
+    char estado[3];         // Ex: SP, RJ
+    char codigo[5];         // Ex: A01
+    char nome[50];          // Nome da cidade
+    int populacao;          // Habitantes
+    float pib;              // PIB em bilhões
+    float area;             // Área em km²
+    int pontosTuristicos;   // Número de pontos turísticos
+    float densidade;        // Calculada
+    float pibPerCapita;     // Calculada
+} Carta;
+
+// Função para cadastrar uma carta
+void cadastrarCarta(Carta *c) {
+    printf("\n=== Cadastro de Carta ===\n");
+
+    printf("Estado (sigla): ");
+    scanf("%2s", c->estado);
+
+    printf("Código da carta: ");
+    scanf("%4s", c->codigo);
+
+    printf("Nome da cidade: ");
+    getchar(); // limpar buffer
+    fgets(c->nome, sizeof(c->nome), stdin);
+    c->nome[strcspn(c->nome, "\n")] = 0; // remover \n
+
+    printf("População: ");
+    scanf("%d", &c->populacao);
+
+    printf("PIB (em bilhões): ");
+    scanf("%f", &c->pib);
+
+    printf("Área (em km²): ");
+    scanf("%f", &c->area);
+
+    printf("Número de pontos turísticos: ");
+    scanf("%d", &c->pontosTuristicos);
+
+    // cálculos derivados
+    if (c->area > 0) {
+        c->densidade = (float)c->populacao / c->area;
+    } else {
+        c->densidade = 0;
+    }
+
+    if (c->populacao > 0) {
+        c->pibPerCapita = (c->pib * 1000000000.0) / c->populacao;
+    } else {
+        c->pibPerCapita = 0;
+    }
+
+    printf("\nCarta cadastrada com sucesso!\n");
+}
+
+// Função para exibir uma carta
+void exibirCarta(Carta c) {
+    printf("\n=== Carta %s ===\n", c.codigo);
+    printf("Estado: %s\n", c.estado);
+    printf("Cidade: %s\n", c.nome);
+    printf("População: %d\n", c.populacao);
+    printf("PIB: %.2f bilhões\n", c.pib);
+    printf("Área: %.2f km²\n", c.area);
+    printf("Pontos Turísticos: %d\n", c.pontosTuristicos);
+    printf("Densidade Populacional: %.2f hab/km²\n", c.densidade);
+    printf("PIB per Capita: %.2f R$\n", c.pibPerCapita);
+}
+
+// Função para comparar duas cartas
+void compararCartas(Carta c1, Carta c2) {
+    int escolha;
+
+    printf("\n=== Duelo Super Trunfo ===\n");
+    printf("Escolha o atributo para comparar:\n");
+    printf("1 - População\n");
+    printf("2 - PIB\n");
+    printf("3 - Área\n");
+    printf("4 - Pontos Turísticos\n");
+    printf("5 - Densidade Populacional\n");
+    printf("6 - PIB per Capita\n");
+    printf("Opção: ");
+    scanf("%d", &escolha);
+
+    float v1 = 0, v2 = 0;
+    switch (escolha) {
+        case 1: v1 = c1.populacao; v2 = c2.populacao; break;
+        case 2: v1 = c1.pib; v2 = c2.pib; break;
+        case 3: v1 = c1.area; v2 = c2.area; break;
+        case 4: v1 = c1.pontosTuristicos; v2 = c2.pontosTuristicos; break;
+        case 5: v1 = c1.densidade; v2 = c2.densidade; break;
+        case 6: v1 = c1.pibPerCapita; v2 = c2.pibPerCapita; break;
+        default: printf("Opção inválida!\n"); return;
+    }
+
+    printf("\nComparando %s (%.2f) x %s (%.2f)\n", c1.nome, v1, c2.nome, v2);
+
+    if (v1 > v2) {
+        printf(">>> %s venceu!\n", c1.nome);
+    } else if (v2 > v1) {
+        printf(">>> %s venceu!\n", c2.nome);
+    } else {
+        printf(">>> Empate!\n");
+    }
+}
+
+int main() {
+    int n, i;
+    printf("Quantas cartas deseja cadastrar? ");
+    scanf("%d", &n);
+
+    Carta *cartas = (Carta*) malloc(n * sizeof(Carta));
+
+    for (i = 0; i < n; i++) {
+        cadastrarCarta(&cartas[i]);
+    }
+
+    printf("\n=== Cartas Cadastradas ===\n");
+    for (i = 0; i < n; i++) {
+        exibirCarta(cartas[i]);
+    }
+
+    if (n >= 2) {
+        int c1, c2;
+        printf("\nEscolha duas cartas para duelar (0 a %d):\n", n-1);
+        printf("Carta 1: ");
+        scanf("%d", &c1);
+        printf("Carta 2: ");
+        scanf("%d", &c2);
+
+        if (c1 >= 0 && c1 < n && c2 >= 0 && c2 < n && c1 != c2) {
+            compararCartas(cartas[c1], cartas[c2]);
+        } else {
+            printf("Escolha inválida!\n");
+        }
+    }
+
+    free(cartas);
+    return 0;
+}
+Quantas cartas deseja cadastrar? 2
+
+=== Cadastro de Carta ===
+Estado (sigla): SP
+Código da carta: A01
+Nome da cidade: São Paulo
+População: 12300000
+PIB (em bilhões): 700
+Área (em km²): 1521
+Número de pontos turísticos: 50
+
+Carta cadastrada com sucesso!
+
+=== Cadastro de Carta ===
+Estado (sigla): RJ
+Código da carta: B02
+Nome da cidade: Rio de Janeiro
+População: 6748000
+PIB (em bilhões): 350
+Área (em km²): 1200
+Número de pontos turísticos: 40
+
+Carta cadastrada com sucesso!
+
+=== Cartas Cadastradas ===
+
+=== Carta A01 ===
+Estado: SP
+Cidade: São Paulo
+População: 12300000
+PIB: 700.00 bilhões
+Área: 1521.00 km²
+Pontos Turísticos: 50
+Densidade Populacional: 8080.86 hab/km²
+PIB per Capita: 56829.27 R$
+
+=== Carta B02 ===
+Estado: RJ
+Cidade: Rio de Janeiro
+População: 6748000
+PIB: 350.00 bilhões
+Área: 1200.00 km²
+Pontos Turísticos: 40
+Densidade Populacional: 5623.33 hab/km²
+PIB per Capita: 51866.82 R$
+
+Escolha duas cartas para duelar (0 a 1):
+Carta 1: 0
+Carta 2: 1
+
+=== Duelo Super Trunfo ===
+Escolha o atributo para comparar:
+1 - População
+2 - PIB
+3 - Área
+4 - Pontos Turísticos
+5 - Densidade Populacional
+6 - PIB per Capita
+Opção: 1
+
+Comparando São Paulo (12300000.00) x Rio de Janeiro (6748000.00)
+>>> São Paulo venceu!
+
